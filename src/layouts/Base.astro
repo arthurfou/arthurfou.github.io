@@ -6,7 +6,7 @@ import HeroHome from "../components/HeroHome.astro";
 import Footer from "../components/Footer.astro";
 
 interface Props {
-  title?: string;          // page title, shown in the tab as "title · Arthur Fournier"
+  title?: string;          // page title (the tab itself always shows SITE.title)
   description?: string;
   nav?: NavId;             // which nav item is lit
   heading?: string;        // page heading, for screen readers (the page shows its sections)
@@ -25,7 +25,8 @@ const {
   ogType = "website",
 } = Astro.props;
 
-const fullTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} | ML & Robotics`;
+// The tab always reads "Arthur Fournier", whatever the page.
+const fullTitle = SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL("/assets/img/og.jpg", Astro.site);
 ---
@@ -46,6 +47,8 @@ const ogImage = new URL("/assets/img/og.jpg", Astro.site);
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{fullTitle}</title>
+<!-- The tab icon: a robot emoji, drawn by the browser from an inline SVG -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤖</text></svg>">
 <meta name="description" content={description}>
 {noindex && <meta name="robots" content="noindex">}
 
