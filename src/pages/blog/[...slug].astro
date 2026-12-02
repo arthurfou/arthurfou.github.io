@@ -1,10 +1,13 @@
 ---
-// One page per post in src/content/blog/.
+// One page per post in src/content/blog/, at /blog/<file name>/. Built only
+// when BLOG_PUBLIC is true in src/config.ts: otherwise no post has a URL.
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { getPosts, readingMinutes, formatDate, type Post } from "../../lib/posts";
+import { BLOG_PUBLIC } from "../../config";
 
 export async function getStaticPaths() {
+  if (!BLOG_PUBLIC) return [];
   const posts = await getPosts();
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
@@ -15,7 +18,7 @@ const { Content } = await render(post);
 <Base title={post.data.title} heading="Blog" nav="blog" description={post.data.description} ogType="article">
 
 <article class="post">
-  <p class="post-crumbs"><a href="/blog/">← all posts</a></p>
+  <p class="post-crumbs"><a href="/blog/"><span class="chev chev-left" aria-hidden="true"></span>all posts</a></p>
   <header class="post-head">
     <p class="post-meta">
       {post.data.topic && <span>{post.data.topic} · </span>}<time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time> · {readingMinutes(post)} min read

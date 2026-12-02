@@ -1,7 +1,14 @@
 ---
-import Base from "../../layouts/Base.astro";
-import PostList from "../../components/PostList.astro";
-import { getPosts } from "../../lib/posts";
+// The list of posts, at /blog/. Built only when BLOG_PUBLIC is true in
+// src/config.ts: otherwise there is no /blog/ page at all.
+import Base from "../layouts/Base.astro";
+import PostList from "../components/PostList.astro";
+import { getPosts } from "../lib/posts";
+import { BLOG_PUBLIC } from "../config";
+
+export function getStaticPaths() {
+  return BLOG_PUBLIC ? [{ params: { blog: "blog" } }] : [];
+}
 
 const hasPosts = (await getPosts()).length > 0;
 ---

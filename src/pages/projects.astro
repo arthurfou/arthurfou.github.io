@@ -14,7 +14,7 @@ const projects: P[] = [
   "id": "p-ipal",
   "group": "main",
   "kind": "research internship <span class=\"tag\">main project</span>",
-  "when": "<time datetime=\"2026-03\">mar</time> → <time datetime=\"2026-07\">jul 2026</time>",
+  "when": "<time datetime=\"2026-03\">mar</time><span class=\"dt-arr\">›</span><time datetime=\"2026-07\">jul 2026</time>",
   "title": "Motion-aware odometry from a single event camera",
   "summary": "\n        A robot guiding a blind person through a station has to know where it is from its\n        own sensors, here a single event camera. The best learned event-only odometry,\n        DEVO, assumes the world is static, and the people walking in front of the robot\n        break that assumption exactly where it matters. I taught it to notice what moves on\n        its own, and to stop trusting it: trained jointly with the odometry, the module cuts\n        the trajectory error by <strong>41%</strong> on EVIMO2, and still by\n        <strong>37%</strong> without a single segmentation label.\n      ",
   "paras": [
@@ -56,7 +56,7 @@ const projects: P[] = [
   "id": "p-rl",
   "group": "main",
   "kind": "reinforcement learning",
-  "when": "<time datetime=\"2026-02\">feb</time> → <time datetime=\"2026-03\">mar 2026</time>",
+  "when": "<time datetime=\"2026-02\">feb</time><span class=\"dt-arr\">›</span><time datetime=\"2026-03\">mar 2026</time>",
   "title": "Learning to play Block Blast",
   "summary": "\n          Reinforcement learning on an 8×8 puzzle game. DQN and Rainbow struggled, so we\n          learned the value of the board after each move instead: a 42k-parameter network,\n          63 times smaller, that survives over 200 moves on average where a greedy player\n          dies around move 44.\n        ",
   "paras": [
@@ -76,7 +76,7 @@ const projects: P[] = [
   "id": "p-mppi",
   "group": "main",
   "kind": "control · gpu <span class=\"tag live\">in progress</span>",
-  "when": "<time datetime=\"2026-09\">sep 2026</time> → now",
+  "when": "<time datetime=\"2026-09\">sep 2026</time><span class=\"dt-arr\">›</span>now",
   "title": "edge-mppi: real-time model predictive control on the GPU",
   "summary": "\n          A car-like vehicle racing around a track has to pick its next command every 20 ms.\n          I modelled it twice, first with a kinematic bicycle model, then with a dynamic one\n          with tyres, and implemented MPPI on top: at each step, a thousand noisy control\n          sequences are rolled through the model, scored, and averaged by\n          <code>exp(−cost/λ)</code>. This part runs in Python and NumPy.\n        ",
   "paras": [
@@ -97,7 +97,7 @@ const projects: P[] = [
   "id": "p-makeitalive",
   "group": "main",
   "kind": "generative ai",
-  "when": "<time datetime=\"2026-02\">feb</time> → <time datetime=\"2026-03\">mar 2026</time>",
+  "when": "<time datetime=\"2026-02\">feb</time><span class=\"dt-arr\">›</span><time datetime=\"2026-03\">mar 2026</time>",
   "title": "Makeitalive: animating a single landscape photo",
   "summary": "\n          We fine-tuned Stable Video Diffusion on 2,374 drone clips so that one still photo\n          turns into a short video with drone-like camera motion, where foreground and\n          background move at different speeds.\n        ",
   "paras": [
@@ -117,17 +117,17 @@ const projects: P[] = [
   "id": "p-xforum",
   "group": "other",
   "kind": "",
-  "when": "<time datetime=\"2026-04\">apr 2026</time> → now <span class=\"tag live\">live</span>",
+  "when": "<time datetime=\"2026-04\">apr 2026</time><span class=\"dt-arr\">›</span>now <span class=\"tag live\">live</span>",
   "title": "The X-Forum website",
-  "summary": "Website and company portal for École polytechnique's careers fair, built with Emilien Garnier.",
+  "summary": "Website, company portal and student portal for École polytechnique's careers fair.",
   "paras": [
-   "Website and company portal for École polytechnique's careers fair, built with Emilien Garnier."
+   "Website, company portal and student portal for École polytechnique's careers fair."
   ],
   "figs": [],
   "details": "\n          \n          <p>\n            Companies create an account with an emailed one-time code, then order their stand\n            through a nine-step wizard (surface, structure, furniture, electricity, screens,\n            advertising…). Each order automatically produces its purchase order, which the\n            company signs online through a DocuSign integration. On the other side, the forum\n            team follows each company through a sales pipeline, assigns who handles it, shares\n            files, edits the first-contact email template and exports completed orders to\n            Excel. The site is bilingual, French and English.\n          </p>\n          <p>The code belongs to the student association and stays private.</p>\n        ",
-  "kv": "",
+  "kv": "<dl class=\"kv\">\n      <dt>team</dt><dd>with Émilien Garnier</dd>\n      <dt>stack</dt><dd>react · typescript · django · docker · git · ci/cd</dd>\n    </dl>",
   "links": "<a href=\"https://xforum.binets.fr/\">site ↗</a>",
-  "thumb": "",
+  "thumb": "/assets/img/xforum-home.jpg",
   "stack": "react · typescript · django · docker · git · ci/cd",
   "placeholder": "react"
  },
@@ -135,7 +135,7 @@ const projects: P[] = [
   "id": "p-twitter",
   "group": "other",
   "kind": "",
-  "when": "<time datetime=\"2025-11\">nov</time> → <time datetime=\"2025-12\">dec 2025</time>",
+  "when": "<time datetime=\"2025-11\">nov</time><span class=\"dt-arr\">›</span><time datetime=\"2025-12\">dec 2025</time>",
   "title": "Telling influencers from observers on social media",
   "summary": "Three models voting together (TF-IDF on the tweets, CamemBERT embeddings, and the account metadata), trained on a split by user to avoid leakage, for 84.9% accuracy on the Kaggle leaderboard.",
   "paras": [
@@ -153,7 +153,7 @@ const projects: P[] = [
   "id": "p-headmind",
   "group": "other",
   "kind": "",
-  "when": "<time datetime=\"2025-06\">jun</time> → <time datetime=\"2025-09\">sep 2025</time>",
+  "when": "<time datetime=\"2025-06\">jun</time><span class=\"dt-arr\">›</span><time datetime=\"2025-09\">sep 2025</time>",
   "title": "Agents for HR recommendation at Headmind Partners AI",
   "summary": "An agentic system for HR built on LLMs and embedding models, designed and deployed during my internship at a company that builds and ships AI products.",
   "paras": [
@@ -163,7 +163,7 @@ const projects: P[] = [
   "details": "\n          \n          <p>\n            The agents run a full pipeline on each application: they review the CV, write a\n            summary of the candidate, then rank candidates against the role. It shipped with a\n            Streamlit interface, unit tests and a Git workflow, and I presented it to the team.\n          </p>\n          <p>The code belongs to Headmind Partners AI and stays private.</p>\n        ",
   "kv": "",
   "links": "<span class=\"private\">private code</span>",
-  "thumb": "",
+  "thumb": "/assets/img/headmind-logo.png",
   "stack": "agents · llm · embeddings · streamlit",
   "placeholder": "agents"
  },
@@ -171,7 +171,7 @@ const projects: P[] = [
   "id": "p-music",
   "group": "other",
   "kind": "",
-  "when": "<time datetime=\"2025-04\">apr</time> → <time datetime=\"2025-06\">jun 2025</time>",
+  "when": "<time datetime=\"2025-04\">apr</time><span class=\"dt-arr\">›</span><time datetime=\"2025-06\">jun 2025</time>",
   "title": "Who collaborates with whom in French rap",
   "summary": "Collaboration and similarity graphs of 477 French rap artists, split into communities with the Louvain algorithm and studied through degree distribution, clustering, and degree and betweenness centrality.",
   "paras": [
@@ -189,7 +189,7 @@ const projects: P[] = [
   "id": "p-rag",
   "group": "other",
   "kind": "",
-  "when": "<time datetime=\"2024-09\">sep 2024</time> → <time datetime=\"2025-05\">may 2025</time>",
+  "when": "<time datetime=\"2024-09\">sep 2024</time><span class=\"dt-arr\">›</span><time datetime=\"2025-05\">may 2025</time>",
   "title": "A retrieval assistant for emergency call handlers",
   "summary": "A chatbot that finds the right page of the medical regulation guide, tested in a SAMU call centre.",
   "paras": [
@@ -241,25 +241,31 @@ const noTags = (h: string) => h.replace(/\s*<span class="tag[^"]*">.*?<\/span>/g
 <!-- Project details. Each opens over the page when its id is in the URL
      (/projects/#p-ipal), so links from the front page and the CV, and the
      back button, all work. The script keeps the page in place. -->
-{projects.map((p) => (
+{projects.map((p, i) => (
   <div class="pg-modal" id={p.id} role="dialog" aria-modal="true" aria-labelledby={`${p.id}-t`}>
     <a class="pg-backdrop" href="#!" aria-label="Close" tabindex="-1"></a>
-    <article class="pg-panel">
+    <article class={`pg-panel ${heat(i)}`}>
       <a class="pg-close" href="#!" aria-label="Close">×</a>
-      <p class="pg-meta">
-        {p.kind && <span set:html={p.kind} />}
-        <span class="pg-when" set:html={p.when} />
-      </p>
       <h2 class="pg-title" id={`${p.id}-t`} set:html={p.title} />
+      <!-- Under the title, a block tinted with the card's colour: the type,
+           status and dates, the links (code, site…), then where / team / stack. -->
+      <div class="pg-facts">
+        <p class="pg-meta">
+          {p.kind && <span set:html={p.kind} />}
+          <span class="pg-when" set:html={p.when} />
+        </p>
+        {p.links && (
+          <div class="pg-links">
+            {p.group === "main" ? <Fragment set:html={p.links} /> : <p class="row-links" set:html={p.links} />}
+          </div>
+        )}
+        {p.kv
+          ? <Fragment set:html={p.kv} />
+          : <dl class="kv"><dt>stack</dt><dd set:html={p.stack} /></dl>}
+      </div>
       {p.figs.map((f) => <Fragment set:html={f} />)}
       {p.paras.map((t) => <p set:html={t} />)}
       <Fragment set:html={p.details} />
-      {p.kv
-        ? <Fragment set:html={p.kv} />
-        : <dl class="kv"><dt>stack</dt><dd set:html={p.stack} /></dl>}
-      <div class="pg-links">
-        {p.group === "main" ? <Fragment set:html={p.links} /> : <p class="row-links" set:html={p.links} />}
-      </div>
     </article>
   </div>
 ))}

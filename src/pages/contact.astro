@@ -16,34 +16,24 @@ const ways = [
   description="How to reach Arthur Fournier, who is looking for a six-month final-year internship in AI or robotics from April 2027."
 >
 
-<section class="cv contact">
-  <div class="cv-head">
-    <h2 class="work-title" id="h-contact">Contact</h2>
-  </div>
+<section class="cv doc contact">
+  <h2 class="work-title" id="h-contact">Contact</h2>
 
-  <div class="d-stack">
-    <section class="d-card heat-3 heat-soft" id="h-looking" aria-labelledby="t-looking">
-      <div class="work-glow" aria-hidden="true"></div>
-      <h3 class="d-title" id="t-looking">Open to internships</h3>
-      <p class="contact-lede">
-        I am looking for a <strong>final-year internship in AI or robotics from April 2027</strong>,
-        ideally six months long, in France or abroad. Perception, event cameras, computer vision
-        and reinforcement learning are where I am most useful. Email is the fastest way to reach me.
-      </p>
-    </section>
+  <h3 class="doc-h" id="h-looking">Open to internships</h3>
+  <p class="doc-p">
+    I am looking for a <strong>final-year internship in AI or robotics from April 2027</strong>,
+    ideally six months long, in France or abroad. Machine Learning, Robotics and reinforcement
+    learning are where I am most useful.
+  </p>
 
-    <ul class="contact-list" id="h-where" aria-label="Where to find me">
-      {ways.map((w) => (
-        <li>
-          <a class="contact-row" href={w.href} download={w.download || undefined}>
-            <span class="contact-label">{w.label}{w.note && <span class="contact-note">{w.note}</span>}</span>
-            <span class="contact-value">{w.value}</span>
-            <span class="contact-arrow" aria-hidden="true">{w.download ? "↓" : "↗"}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </div>
+  <h3 class="doc-h" id="h-where">Where to find me</h3>
+  <ul class="doc-list">
+    {ways.map((w) => (
+      <li>
+        <strong>{w.label}</strong>: <a href={w.href} download={w.download || undefined}>{w.value}</a>{w.note && <span class="doc-note"> ({w.note})</span>}
+      </li>
+    ))}
+  </ul>
 </section>
 
 </Base>

@@ -11,6 +11,7 @@ export const SITE = {
   lastUpdated: "Dec 2026",
 };
 
-// The blog works and is reachable at /blog/, but stays out of the nav and
-// off the front page until this is true.
+// The blog. While false, no blog page is built (neither /blog/ nor any
+// post, in development as on the live site), and the blog stays out of
+// the nav and off the front page. Set it to true to preview or publish it.
 export const BLOG_PUBLIC = false;
