@@ -1,0 +1,49 @@
+---
+import { SITE } from "../config";
+---
+<!-- The header is a small thermal camera: warm bodies drift across the
+     sensor and the visitor's cursor is one more heat source. The canvas is
+     decoration only; everything on top of it is real text. -->
+<header class="hero hero-thermal" id="hero">
+  <canvas id="thermal" aria-hidden="true"></canvas>
+  <div class="hero-grain" aria-hidden="true"></div>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="hud" aria-hidden="true">
+    <span class="hint">move your cursor to warm it up</span>
+    <span class="temp"><span id="thermal-temp">--.-</span> °C</span>
+  </div>
+  <div class="scale" aria-hidden="true">
+    <span>37°</span><i></i><span>18°</span>
+  </div>
+
+  <div class="hero-body" id="about">
+    <div class="about">
+      <h1 class="name">Arthur Fournier</h1>
+      <p class="lede">
+        I am an engineering student at <strong class="breathe">École polytechnique</strong>, now in my final
+        year at <strong class="breathe">Mines Paris PSL</strong> on the robotics track. Trained broadly
+        in AI, machine learning and deep learning, I specialise in robotics:
+        perception, computer vision and reinforcement learning.
+      </p>
+      <p class="lede">
+        I am looking for a <span class="breathe">final-year internship in AI or robotics from April 2027</span>, ideally six months long, in France or abroad.
+      </p>
+      <nav class="links" aria-label="Profiles and contact">
+        <a href={SITE.cv}>cv.pdf</a>
+        <a href={SITE.github}>github</a>
+        <a href={SITE.linkedin}>linkedin</a>
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </nav>
+    </div>
+
+    <!-- Drop a square-ish photo at assets/img/portrait.jpg (600×600 is plenty).
+         Until it exists, the frame shows an empty placeholder. -->
+    <figure class="portrait">
+      <div class="frame">
+        <img src="/assets/img/portrait.jpg" alt="Portrait of Arthur Fournier" width="600" height="600"
+             onerror="this.parentNode.classList.add('empty'); this.remove();">
+      </div>
+    </figure>
+  </div>
+
+</header>

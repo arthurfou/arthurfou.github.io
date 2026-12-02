@@ -1,0 +1,20 @@
+---
+import Base from "../../layouts/Base.astro";
+import PostList from "../../components/PostList.astro";
+import { getPosts } from "../../lib/posts";
+
+const hasPosts = (await getPosts()).length > 0;
+---
+<Base
+  title="Blog"
+  heading="Blog"
+  nav="blog"
+  description="Notes by Arthur Fournier on robotics, event cameras, reinforcement learning and the projects behind them."
+>
+
+<section class="pg" aria-labelledby="h-posts">
+  <h2 class="work-title" id="h-posts">Blog</h2>
+  {hasPosts ? <PostList /> : <p class="page-lede">Nothing here yet: the first post is on its way.</p>}
+</section>
+
+</Base>

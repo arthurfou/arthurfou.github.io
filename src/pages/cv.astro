@@ -1,0 +1,58 @@
+---
+// CV: Education, Experience and Skills, each a card with a simple list.
+import Base from "../layouts/Base.astro";
+import { SITE } from "../config";
+
+const edu = [{"type": "education", "when": "2026–2027", "start": 2026, "org": "Mines Paris PSL", "rest": ", double degree with École polytechnique, robotics track. Nonlinear control of manipulators and mobile robots, reinforcement learning for robotics, estimation and filtering, and 3D vision.", "link": "", "linkText": ""}, {"type": "education", "when": "2026", "start": 2026, "org": "Master MVA, ENS Paris-Saclay", "rest": ", auditing student (non-degree). 3D computer vision, robotics, and point clouds and 3D modeling.", "link": "", "linkText": ""}, {"type": "education", "when": "2023–2026", "start": 2023, "org": "École polytechnique", "rest": ", MSc in engineering (Ingénieur Polytechnicien program). Machine learning, deep learning, reinforcement learning, generative AI, computer vision, statistics, optimization and control.", "link": "", "linkText": ""}, {"type": "education", "when": "2021–2023", "start": 2021, "org": "Lycée Hoche, Versailles", "rest": ", MPI preparatory classes in mathematics, physics and computer science.", "link": "", "linkText": ""}];
+const exp = [{"type": "experience", "when": "2026", "start": 2026, "org": "Research intern, NUS &amp; IPAL (CNRS)", "rest": ", Singapore. Made event-camera odometry robust to moving people for assistive robots.", "link": "/projects/#p-ipal", "linkText": "project ↑"}, {"type": "experience", "when": "2025", "start": 2025, "org": "AI intern, Headmind Partners AI", "rest": ", Paris. Designed and deployed an agentic system that screens and ranks candidates.", "link": "/projects/#p-headmind", "linkText": "project ↑"}, {"type": "experience", "when": "2024–2026", "start": 2024, "org": "X-Forum, logistics team", "rest": ", École polytechnique's careers fair. I organised security and the build of the venue, and handled the companies' requests during the event. I also co-built the forum's website.", "link": "/projects/#p-xforum", "linkText": "project ↑"}, {"type": "experience", "when": "2024–2025", "start": 2024, "org": "Model United Nations", "rest": ", English-speaking delegate at GIMUN in Geneva and in simulated debates at École polytechnique.", "link": "", "linkText": ""}, {"type": "experience", "when": "2023–2024", "start": 2023, "org": "Officer cadet, French Gendarmerie", "rest": ". Military year at École polytechnique. Leadership training at the Gendarmerie officers' academy (EOGN), then four months in Toulouse as aide to the commander of a 250-strong company: patrols, checks, judicial investigations and the company's operations, alongside the commander.", "link": "", "linkText": ""}];
+const skills = [{"cat": "programming", "items": ["Python", "C", "C++", "CUDA", "Java", "SQL", "OCaml", "TypeScript", "HTML/CSS"], "langs": []}, {"cat": "machine learning", "items": ["PyTorch", "Hugging Face (transformers, diffusers)", "scikit-learn", "pandas"], "langs": []}, {"cat": "systems &amp; web", "items": ["Git", "CI/CD", "Docker", "Slurm", "Weights &amp; Biases", "React", "Django", "Streamlit"], "langs": []}, {"cat": "spoken", "items": [], "langs": [{"flag": "🇫🇷", "text": "French (native)"}, {"flag": "🇬🇧", "text": "English (C1)"}, {"flag": "🇪🇸", "text": "Spanish (B2)"}]}];
+type E = (typeof edu)[number];
+---
+<Base
+  title="CV"
+  heading="CV"
+  nav="cv"
+  description="Education, experience, tools and languages of Arthur Fournier, engineering student at École polytechnique and Mines Paris PSL."
+>
+
+<section class="cv">
+  <div class="cv-head">
+    <h2 class="work-title" id="h-cv">CV</h2>
+    <div class="cv-actions">
+      <a class="pill pill-solid" href={SITE.cv} download>download cv.pdf ↓</a>
+    </div>
+  </div>
+  <div class="d-stack">
+  {[["Education", edu], ["Experience", exp]].map(([label, list], n) => (
+    <section class={`d-card heat-${n} heat-soft`} id={n === 0 ? "h-bg" : "h-exp"}>
+      <div class="work-glow" aria-hidden="true"></div>
+      <h3 class="d-title">{label as string}</h3>
+      <ul class="d-list">
+        {(list as E[]).map((e) => (
+          <li>
+            <span class="d-when">{e.when}</span>
+            <p><strong set:html={e.org} /><Fragment set:html={e.rest} />{e.link && <> <a class="jump" href={e.link}>{e.linkText}</a></>}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+    <section class="d-card heat-2 heat-soft" id="h-skills">
+      <div class="work-glow" aria-hidden="true"></div>
+      <h3 class="d-title">Skills</h3>
+      <div class="chips-block">
+        {skills.map((k) => (
+          <div class="chips-row">
+            <span class="chips-cat" set:html={k.cat} />
+            <ul class="chips">
+              {k.items.map((t) => <li set:html={t} />)}
+              {k.langs.map((l) => <li><span class="flag" aria-hidden="true">{l.flag}</span> {l.text}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</section>
+
+</Base>

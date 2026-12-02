@@ -1,0 +1,1081 @@
+/* ---------------------------------------------------------------
+   Arthur Fournier — personal site
+   A light page and a dark one (the switch in the top bar), with a
+   thermal-camera header on the front page. Cards and the nav use four
+   colours: red / orange, violet / pink, dark blue and light blue.
+   --------------------------------------------------------------- */
+
+:root {
+  --paper:  #efeee9;  /* light warm grey */
+  --ink:    #151515;
+  --muted:  #64635e;
+  --rule:   #d6d4cc;
+  --lift:   #f8f7f3;  /* raised panels */
+
+  --pos:    #137fcc;  /* positive polarity, text-safe on the grey */
+
+  /* the blinking dot of "live" tags */
+  --g1: #1690e6;
+
+  /* header and footer */
+  --ev-bg:   #0c1426;  /* night blue */
+  --ev-pos:  #3cb0ff;
+  --ev-neg:  #ff4a6b;
+  --ev-ink:  #f1f2f4;
+  --ev-mute: #8d949d;
+
+  --measure: 64ch;
+  --rail: 60rem;
+  --pad: clamp(1.125rem, 5vw, 4rem);
+
+  --sans: "Geist", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --pixel: "Silkscreen", "Geist Mono", ui-monospace, monospace;
+
+  color-scheme: light;
+}
+
+/* Dark mode: set on <html data-theme="dark"> by the switch in the top bar
+   (or by the system setting on a first visit). The front-page header is
+   dark in both modes. */
+[data-theme="dark"] {
+  --paper:  #0d121d;
+  --ink:    #e8e9ec;
+  --muted:  #98a0ab;
+  --rule:   #283246;
+  --lift:   #151c2b;
+  --pos:    #4fb0ff;
+  color-scheme: dark;
+}
+
+[data-theme="dark"] .card > header { background: #1c2640; color: var(--ink); }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  /* short pages still push the footer to the bottom of the window */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body > main { flex: 1 0 auto; width: 100%; }
+
+/* --- shared page rail ------------------------------------------------ */
+
+main {
+  max-width: var(--rail);
+  margin: 0 auto;
+  padding-inline: var(--pad);
+  padding-block-end: 3rem;
+}
+
+/* --- skip link ------------------------------------------------------- */
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--ink);
+  color: var(--paper);
+  padding: .6rem 1rem;
+  z-index: 10;
+  font-family: var(--mono);
+}
+.skip:focus { left: 0; }
+
+/* Read by screen readers, not shown. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- header: the sensor window --------------------------------------- */
+
+.hero {
+  /* Components inside the header (prompt, lede, buttons, portrait) are
+     the same as on the page; they just read the dark palette. */
+  --ink: var(--ev-ink);
+  --paper: var(--ev-bg);
+  --muted: var(--ev-mute);
+  --rule: #223050;
+  --pos: var(--ev-pos);
+
+  position: relative;
+  min-height: 21.25rem;
+  gap: 4rem;
+  /* inner edge lines up with the content rail below */
+  padding-block: 1.375rem 5.5rem;
+  padding-inline: max(var(--pad), calc((100% - var(--rail)) / 2 + var(--pad)));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--ev-bg);
+  color: var(--ev-ink);
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.hero > * { position: relative; }
+
+/* Darkens the events behind the text column, leaves them bright on
+   the right around the portrait. */
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    rgba(12, 20, 38, .82) 0%, rgba(12, 20, 38, .6) 45%, rgba(12, 20, 38, 0) 75%);
+}
+
+.hero-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12rem;
+  column-gap: 3rem;
+  align-items: start;
+}
+/* The name sits above; the photo lines up with the first
+   line of the bio and runs alongside it. */
+.hero-body .about { display: contents; }
+.hero-body .about > * { grid-column: 1; }
+.hero-body .about > .name { grid-column: 1 / -1; }
+.hero-body .portrait { grid-column: 2; grid-row: 2 / span 2; margin-top: .45rem; }
+.hero .name { margin-bottom: 1.5rem; }
+.hero .lede { text-shadow: 0 0 14px var(--ev-bg); }
+/* The two schools and the internship line stand out in plain white. */
+.breathe { color: #fff; }
+/* The bio is two paragraphs: closer together than the gap before the buttons. */
+.hero .lede:has(+ .lede) { margin-bottom: .8rem; }
+
+#events {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hud {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+  font: 400 .75rem/1.4 var(--mono);
+  color: var(--ev-mute);
+}
+.hud b { font-weight: 400; color: var(--ev-pos); }
+.hud i { font-style: normal; color: var(--ev-neg); }
+/* the only HUD line is the cursor hint: right-aligned, gone on touch screens */
+.hud { justify-content: flex-end; }
+@media (hover: none) { .hud { display: none; } }
+
+.name {
+  margin: 0;
+  /* one line, across the full width of the header (the photo starts
+     lower down); sized so it never overflows */
+  font: 700 clamp(1.5rem, 7vw, 3.5rem)/.92 var(--pixel);
+  white-space: nowrap;
+  letter-spacing: -.01em;
+  overflow-wrap: break-word;
+  /* stays bright on the dark header whatever the page theme */
+  background: linear-gradient(180deg,
+    #45b2ff 0 20%, #7a86ff 20% 40%, #ad6cf0 40% 60%, #e2559f 60% 80%, #ff4a6b 80% 100%)
+    0 0 / 100% .92em repeat-y;   /* one full set of bands per line */
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --- front page: the thermal header ---------------------------------- */
+
+/* The thermal ramp uses the site's event-camera colours: blue for cold,
+   red for hot, pale pink at the hottest. Buttons, underlines and the
+   portrait keep the colours of the rest of the site. */
+.hero-thermal {
+  --th0: #0c1426;   /* night blue, the ambient */
+  --th1: #173470;   /* deep blue */
+  --th2: #2f8ae0;   /* positive-event blue */
+  --th3: #7a86ff;   /* periwinkle */
+  --th4: #ad6cf0;   /* violet */
+  --th5: #e2559f;   /* pink */
+  --th6: #ff4a6b;   /* negative-event red */
+  --th7: #ffd6de;   /* hottest */
+  cursor: crosshair;
+}
+#thermal {
+  position: absolute;
+  inset: -24px;            /* the blur would darken the edges otherwise */
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  display: block;
+  filter: blur(10px) saturate(1.05);
+}
+/* Film grain over the heat: keeps the gradients from looking flat. */
+.hero-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.hero-thermal .hero-shade {
+  background: linear-gradient(90deg,
+    rgba(12, 20, 38, .78) 0%, rgba(12, 20, 38, .5) 42%, rgba(12, 20, 38, 0) 72%);
+}
+.hero-thermal .name {
+  font: 600 clamp(2rem, 7vw, 4rem)/1 var(--sans);
+  letter-spacing: -.035em;
+  color: #f1f2f4;
+  background: none;
+}
+
+/* HUD: hint and the temperature under the cursor, then a colour bar. */
+.hero-thermal .hud { gap: 1.25rem; }
+.hero-thermal .temp {
+  min-width: 7ch;
+  text-align: right;
+  color: var(--th7);
+  font-variant-numeric: tabular-nums;
+}
+.scale {
+  position: absolute;
+  right: max(1rem, calc((100% - var(--rail)) / 2 - 2.5rem));
+  bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .35rem;
+  font: 400 .6875rem/1 var(--mono);
+  color: var(--ev-mute);
+  pointer-events: none;
+}
+.scale i {
+  display: block;
+  width: 6px;
+  height: 6.5rem;
+  background: linear-gradient(0deg, var(--th0), var(--th1) 20%, var(--th2) 36%, var(--th3) 50%, var(--th4) 63%, var(--th5) 76%, var(--th6) 88%, var(--th7));
+  border: 1px solid rgba(255, 255, 255, .25);
+}
+@media (hover: none) { .scale { display: none; } }
+
+/* --- top bar: site nav ------------------------------------------------- */
+
+html { scroll-behavior: smooth; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+}
+.topbar-in {
+  display: flex;
+  align-items: center;
+  gap: .5rem 1.5rem;
+  min-height: 3.5rem;
+  padding-inline: max(var(--pad), calc((100% - var(--rail)) / 2 + var(--pad)));
+}
+.brand {
+  flex: none;
+  margin-right: auto;
+  font: 600 1rem/1 var(--sans);
+  letter-spacing: -.01em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.site-nav {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  font: 500 .875rem/1 var(--sans);
+}
+.site-nav::-webkit-scrollbar { display: none; }
+.site-nav a {
+  flex: none;
+  padding: 1.25rem 0 1.1rem;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+}
+/* Each page has its colour, the same as the cards: the active page gets a
+   short bar in that colour with a soft glow behind the word, and hovering
+   another page tints it with that page's colour. */
+.site-nav .p-about    { --pc: #ff4d3d; --pc2: #ff8a2a; }
+.site-nav .p-projects { --pc: #b45cf0; --pc2: #ff4fa3; }
+.site-nav .p-cv       { --pc: #2350e0; --pc2: #3fa0ff; }
+.site-nav .p-contact  { --pc: #22b4ee; --pc2: #7fd6ff; }
+.site-nav .p-blog     { --pc: #ff4fa3; --pc2: #ff8a2a; }
+.site-nav a { position: relative; isolation: isolate; }
+.site-nav a:hover { color: color-mix(in srgb, var(--pc, var(--ink)) 70%, var(--ink)); }
+.site-nav a.on, .site-nav a.on:hover { color: var(--ink); }
+.site-nav a.on::before {
+  content: ""; position: absolute; inset: 30% 0; z-index: -1; border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--pc) 40%, transparent), transparent 70%);
+  filter: blur(8px);
+}
+.nav-bar {
+  position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; border-radius: 3px;
+  background: linear-gradient(90deg, var(--pc), var(--pc2));
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--pc) 60%, transparent);
+  /* Moving from one page to another, the bar slides from the old word to the
+     new one (browsers with cross-document view transitions; others just
+     switch pages as before). */
+  view-transition-name: nav-bar;
+}
+
+@view-transition { navigation: auto; }
+::view-transition-group(nav-bar) { animation-duration: .42s; animation-timing-function: cubic-bezier(.65, 0, .25, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .2s; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+.site-nav a:focus-visible,
+.brand:focus-visible { outline: 2px solid var(--pos); outline-offset: 2px; }
+
+/* Round light / dark switch: shows the moon in light mode, the sun in
+   dark mode. */
+.theme-toggle {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.theme-toggle:hover { background: var(--lift); border-color: var(--muted); }
+.theme-toggle:focus-visible { outline: 2px solid var(--pos); outline-offset: 2px; }
+.theme-toggle svg { width: 1.05rem; height: 1.05rem; }
+.theme-toggle .i-sun { display: none; }
+[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+
+/* anchors land below the top bar */
+ .work-title, .d-card{ scroll-margin-top: 4.5rem; }
+
+/* --- page furniture ---------------------------------------------------- */
+
+.page-lede {
+  max-width: var(--measure);
+  margin: 1.75rem 0 .5rem;
+  font-size: 1.0625rem;
+}
+
+.see-all { margin: 1rem 0 0; font: 500 .8125rem/1.5 var(--mono); }
+.see-all a { color: var(--pos); text-decoration: none; }
+.see-all a:hover { text-decoration: underline; }
+
+/* Front page, "selected work": two cards with a soft glow of the thermal
+   palette behind them, a nod to the header. */
+.work {
+  --th0: #0c1426; --th2: #2f8ae0; --th3: #7a86ff;
+  --th4: #ad6cf0; --th5: #e2559f; --th6: #ff4a6b;
+  max-width: 50rem;
+  padding-top: 2.5rem;
+}
+.work-title {
+  width: fit-content;
+  margin: 0 0 1.5rem;
+  font: 600 clamp(1.75rem, 4vw, 2.5rem)/1.1 var(--sans);
+  letter-spacing: -.03em;
+  color: var(--ink);
+}
+.work-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.work-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1rem 1.1rem;
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--lift) 80%, transparent);
+  color: inherit;
+  text-decoration: none;
+  transition: transform .25s ease, border-color .25s ease;
+}
+.work-glow {
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  filter: blur(40px);
+  opacity: .28;
+  transition: opacity .3s ease;
+}
+.work-card:hover,
+.work-card:focus-visible { transform: translateY(-3px); border-color: color-mix(in srgb, var(--th4) 50%, var(--rule)); }
+.work-card:hover .work-glow,
+.work-card:focus-visible .work-glow { opacity: .55; }
+.work-card:focus-visible { outline: 2px solid var(--pos); outline-offset: 3px; }
+.work-media { margin-bottom: .9rem; border-radius: 10px; overflow: hidden; background: var(--th0); }
+.work-media img,
+.work-media video { display: block; width: 100%; height: auto; aspect-ratio: 1100 / 650; object-fit: contain; }
+.work-media video, .work-media img.fill { object-fit: cover; }
+.work-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem .6rem;
+  margin: 0 0 .7rem;
+  font: 500 .75rem/1.4 var(--mono);
+  color: var(--muted);
+}
+.work-when { margin-left: auto; }
+.work-live { padding: 0 .45rem; border-radius: 999px; background: color-mix(in srgb, var(--th6) 18%, transparent); color: var(--th6); }
+.work-card h3 { margin: 0 0 .5rem; font: 600 1.125rem/1.3 var(--sans); text-wrap: balance; }
+.work-card p { margin: 0 0 .7rem; font-size: .9375rem; }
+.work-card .work-meta { font-size: .75rem; }
+.work-more { margin-top: auto; padding-top: .25rem; font: 500 .8125rem/1 var(--mono); color: var(--pos); }
+
+/* --- projects page: grid of cards, details over the page ----------- */
+.pg { padding-top: 2.5rem; }
+
+.pg-grid {
+  --th0: #0c1426; --th2: #2f8ae0; --th3: #7a86ff; --th4: #ad6cf0; --th5: #e2559f; --th6: #ff4a6b;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.pg-card {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; flex-direction: column;
+  padding: .85rem .85rem 1rem;
+  border: 1px solid var(--rule); border-radius: 16px;
+  background: color-mix(in srgb, var(--lift) 80%, transparent);
+  color: inherit; text-decoration: none;
+  transition: transform .25s ease, border-color .25s ease;
+}
+.pg-card .work-glow { opacity: .22; }
+
+.pg-card:hover, .pg-card:focus-visible { transform: translateY(-3px); border-color: color-mix(in srgb, var(--th4) 50%, var(--rule)); }
+.pg-card:hover .work-glow, .pg-card:focus-visible .work-glow { opacity: .5; }
+/* One colour per card (order in src/lib/heat.ts), and a thermal glow built
+   around it: a small hot spot paler than the colour, the colour itself, a
+   neighbour on the ramp, and a deeper, colder zone, so the card is not one flat tint. */
+.heat-0 { --hot: #ffe08a; --hue: #ff4d3d; --near: #ff8a2a; --far: #b8124f; }   /* red / orange */
+.heat-1 { --hot: #ffb8e8; --hue: #b45cf0; --near: #ff4fa3; --far: #3f2a9e; }   /* violet / pink */
+.heat-2 { --hot: #8fbcff; --hue: #2350e0; --near: #3fa0ff; --far: #0b1c5c; }   /* dark blue */
+.heat-3 { --hot: #d4f4ff; --hue: #22b4ee; --near: #7fd6ff; --far: #0e4f86; }   /* light blue */
+.pg-grid .pg-card .work-glow {
+  opacity: .3;
+  background:
+    radial-gradient(circle at 82% 10%, var(--hot) 0, var(--hue) 16%, transparent 40%),
+    radial-gradient(circle at 15% 42%, var(--near) 0, transparent 38%),
+    radial-gradient(ellipse 70% 45% at 60% 100%, var(--far) 0, transparent 70%);
+}
+.pg-grid .pg-card:hover .work-glow, .pg-grid .pg-card:focus-visible .work-glow { opacity: .55; }
+/* The same colours, softer, where there are only a few cards (front page,
+   contact): a fainter tint and glow, a little stronger on hover. */
+.heat-soft.heat-soft .work-glow {
+  opacity: .22;
+  background:
+    radial-gradient(circle at 82% 10%, var(--hot) 0, var(--hue) 16%, transparent 40%),
+    radial-gradient(circle at 15% 42%, var(--near) 0, transparent 38%),
+    radial-gradient(ellipse 70% 45% at 60% 100%, var(--far) 0, transparent 70%);
+}
+a.heat-soft.heat-soft:hover .work-glow, a.heat-soft.heat-soft:focus-visible .work-glow { opacity: .42; }
+a.heat-soft:hover, a.heat-soft:focus-visible { border-color: color-mix(in srgb, var(--hue) 40%, var(--rule)); }
+
+/* Every coloured card: a band of its colour at the top, behind the picture,
+   fading into a lightly tinted card. Dark mode uses lower amounts: the same
+   mix on a near-black page would glare. */
+.pg-grid .pg-card, .heat-soft.heat-soft {
+  --band-top: 38%; --band-mid: 22%; --band-end: 7%;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--hue) var(--band-top), var(--paper)) 0,
+    color-mix(in srgb, var(--near) var(--band-mid), var(--paper)) 9rem,
+    color-mix(in srgb, var(--hue) var(--band-end), var(--paper)) 20rem);
+}
+[data-theme="dark"] :is(.pg-grid .pg-card, .heat-soft.heat-soft) { --band-top: 36%; --band-mid: 16%; --band-end: 6%; }
+/* Dark mode leans on the thermal hot spot instead, so the colour still shows. */
+[data-theme="dark"] :is(.pg-grid .pg-card, .heat-soft.heat-soft) .work-glow { opacity: .6; }
+[data-theme="dark"] :is(.pg-grid .pg-card, a.heat-soft.heat-soft):is(:hover, :focus-visible) .work-glow { opacity: .8; }
+/* On the coloured bands, dark mode's grey text is too dim: inside cards the
+   text under the titles goes near-white, and dates and keywords lighter grey. */
+[data-theme="dark"] :is(.pg-grid .pg-card, .heat-soft.heat-soft) { --muted: #b9c0cb; }
+[data-theme="dark"] :is(.pg-sum, .d-list p, .work-card p, .contact-lede, .nf-text) { color: #e4e7ec; }
+.pg-grid .pg-card:hover, .pg-grid .pg-card:focus-visible { border-color: color-mix(in srgb, var(--hue) 45%, var(--rule)); }
+.pg-media {
+  display: grid; place-items: center;
+  aspect-ratio: 16 / 10;
+  margin-bottom: .8rem;
+  border-radius: 10px; overflow: hidden;
+  background: var(--th0);
+}
+.pg-media img { width: 100%; height: 100%; object-fit: contain; }
+.pg-media img.fill { object-fit: cover; }
+.pg-media img[src*="ipal"] { image-rendering: pixelated; object-position: 50% 10%; }
+.work-media img.fill { image-rendering: pixelated; object-position: 50% 10%; }
+/* No picture: a small thermal frame instead, with the main tool. */
+.pg-ph {
+  position: relative;
+  display: grid; place-items: center;
+  width: 100%; height: 100%;
+  overflow: hidden;
+}
+.pg-ph::before {
+  content: "";
+  position: absolute; inset: -20%;
+  filter: blur(18px);
+}
+.ph-0::before { background: radial-gradient(circle at 70% 40%, #ffd6de, #ff4a6b 12%, #ad6cf0 30%, #2f8ae0 48%, transparent 65%), radial-gradient(circle at 25% 75%, #7a86ff, #173470 30%, transparent 55%); }
+.ph-1::before { background: radial-gradient(circle at 30% 45%, #ff4a6b, #e2559f 14%, #7a86ff 34%, #173470 55%, transparent 70%), radial-gradient(circle at 80% 70%, #2f8ae0, transparent 40%); }
+.ph-2::before { background: radial-gradient(circle at 55% 65%, #ffd6de, #e2559f 12%, #ad6cf0 28%, #2f8ae0 46%, transparent 62%), radial-gradient(circle at 15% 20%, #7a86ff, transparent 35%); }
+.pg-ph b {
+  position: relative;
+  padding: .3rem .6rem;
+  font: 500 .875rem/1 var(--mono);
+  color: #f1f2f4;
+  background: rgba(12, 20, 38, .6);
+  border: 1px solid rgba(255, 255, 255, .2);
+}
+.pg-meta { display: flex; flex-wrap: wrap; gap: .3rem .6rem; margin: 0 0 .5rem; font: 500 .6875rem/1.4 var(--mono); color: var(--muted); }
+.pg-meta .tag { margin-left: .35rem; border-radius: 999px; border: 0; padding: 0 .45rem; background: color-mix(in srgb, var(--th6, #ff4a6b) 18%, transparent); color: var(--th6, #ff4a6b); }
+.pg-meta .tag.live::before { display: none; }
+.pg-when { margin-left: auto; }
+.pg-card h4 { margin: 0 0 .45rem; font: 600 1rem/1.3 var(--sans); text-wrap: balance; }
+.pg-sum {
+  margin: 0 0 .7rem; font-size: .875rem; line-height: 1.55; color: var(--muted);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.pg-stack { margin: auto 0 0; font: 400 .6875rem/1.5 var(--mono); color: var(--muted); }
+
+/* the details, over the page */
+.pg-modal {
+  display: none;
+  position: fixed; inset: 0; z-index: 50;
+  padding: 4vh 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html:not(.js) .pg-modal:target,
+.pg-modal.is-open { display: grid; justify-items: center; align-items: start; }
+html:not(.js):has(.pg-modal:target),
+html:has(.pg-modal.is-open) { overflow: hidden; }
+.pg-backdrop { position: fixed; inset: 0; background: rgba(8, 12, 22, .72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.pg-panel {
+  position: relative;
+  width: min(100%, 46rem);
+  padding: 1.5rem 1.5rem 1.25rem;
+  border: 1px solid var(--rule); border-radius: 18px;
+  background: var(--paper);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .6);
+  animation: pg-in .25s cubic-bezier(.2, .7, .2, 1);
+}
+@keyframes pg-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+.pg-close {
+  position: absolute; top: .9rem; right: .9rem;
+  display: grid; place-items: center;
+  width: 2.25rem; height: 2.25rem;
+  border: 1px solid var(--rule); border-radius: 50%;
+  font: 400 1.3rem/1 var(--sans);
+  color: var(--ink); text-decoration: none;
+}
+.pg-close:hover { background: var(--lift); }
+.pg-panel .pg-meta { padding-right: 3rem; }
+.pg-panel .pg-when { margin-left: 0; }
+.pg-title { margin: 0 0 1rem; padding-right: 2.5rem; font: 600 1.5rem/1.25 var(--sans); letter-spacing: -.01em; text-wrap: balance; }
+.pg-panel p { max-width: none; margin: 0 0 .8rem; }
+.pg-panel figure, .pg-panel figure.media { margin: 0 auto 1rem; }   /* centred, small square loops included */
+.pg-panel figure img, .pg-panel figure video { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--rule); }
+.pg-panel .media { max-width: 20rem; }
+.pg-panel figcaption { text-align: center; margin-top: .4rem; font: 400 .75rem/1.5 var(--mono); color: var(--muted); }
+.pg-panel .kv { margin: 1rem 0; padding: .75rem 0; border-block: 1px dashed var(--rule); }
+.pg-links .card-links { padding: 0; }
+.pg-links .row-links { margin: 0; }
+
+@media (max-width: 60rem) { .pg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) {
+  .pg-grid { grid-template-columns: 1fr; }
+  .pg-panel { padding: 1.1rem 1rem 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-card, .pg-card .work-glow { transition: none; }
+  .pg-panel { animation: none; }
+}
+
+/* --- CV page: Education, Experience and Skills cards ---------------- */
+
+.cv { --th0: #0c1426; --th2: #2f8ae0; --th3: #7a86ff; --th4: #ad6cf0; --th5: #e2559f; --th6: #ff4a6b; max-width: 50rem; padding-top: 2.5rem; }
+.cv-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.cv-head .work-title { margin: 0; }
+.cv-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+.pill {
+  display: inline-flex; align-items: center;
+  padding: .55rem .95rem;
+  border: 1px solid var(--rule); border-radius: 999px;
+  font: 500 .8125rem/1 var(--mono);
+  color: var(--ink); text-decoration: none;
+  transition: border-color .2s, background-color .2s;
+}
+.pill:hover { border-color: var(--th4); }
+.pill-solid { border-color: var(--ink); color: var(--paper); background: var(--ink); transition: transform .2s, box-shadow .2s; }
+.pill-solid:hover { border-color: var(--ink); transform: translateY(-1px); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .35); }
+
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; }
+.chips li { padding: .3rem .65rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--lift); font-size: .875rem; line-height: 1.3; }
+
+.chips-block { display: grid; gap: .75rem; }
+.chips-row { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1rem; align-items: start; }
+.chips-cat { padding-top: .35rem; font: 400 .8125rem/1.3 var(--mono); color: var(--muted); }
+.d-stack { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+.d-card {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: 1.25rem 1.4rem 1.3rem;
+  border: 1px solid var(--rule); border-radius: 18px;
+  background: color-mix(in srgb, var(--lift) 80%, transparent);
+}
+.d-card .work-glow { opacity: .2; }
+.d-title { margin: 0 0 .9rem; font: 600 1.25rem/1.2 var(--sans); letter-spacing: -.01em; }
+.d-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.d-list li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1rem; }
+.d-when { font: 500 .8125rem/1.65 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.d-list p { margin: 0; font-size: .9375rem; line-height: 1.6; }
+.d-list strong { font-weight: 600; }
+.d-card .chips li { background: color-mix(in srgb, var(--paper) 60%, transparent); }
+@media (max-width: 40rem) { .d-list li { grid-template-columns: 1fr; gap: 0; } }
+/* Contact: the same cards as the CV, one per way to reach me. */
+.contact-lede { margin: 0; max-width: var(--measure); font-size: 1rem; line-height: 1.65; }
+.contact-list { list-style: none; margin: .5rem 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.contact-list li { border-bottom: 1px solid var(--rule); }
+.contact-row {
+  display: grid; grid-template-columns: 7rem minmax(0, 1fr) auto; align-items: center; gap: 1rem;
+  padding: 1rem .25rem; color: inherit; text-decoration: none;
+}
+.contact-label { display: flex; align-items: center; gap: .5rem; font: 400 .8125rem/1.3 var(--mono); color: var(--muted); }
+.contact-note { padding: .1rem .45rem; border-radius: 999px; font-size: .6875rem; color: #0b7fb3; background: color-mix(in srgb, #22b4ee 16%, transparent); }
+[data-theme="dark"] .contact-note { color: #8fdcff; }
+.contact-value { font: 600 1.0625rem/1.3 var(--sans); overflow-wrap: anywhere; transition: color .2s; }
+.contact-arrow { font: 500 1.125rem/1 var(--mono); color: var(--muted); transition: transform .2s, color .2s; }
+.contact-row:hover .contact-value, .contact-row:focus-visible .contact-value { color: color-mix(in srgb, #22b4ee 65%, var(--ink)); }
+.contact-row:hover .contact-arrow { color: var(--ink); transform: translate(2px, -2px); }
+@media (max-width: 40rem) { .contact-row { grid-template-columns: minmax(0, 1fr) auto; } .contact-label { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .contact-value, .contact-arrow { transition: none; } .contact-row:hover .contact-arrow { transform: none; } }
+
+@media (max-width: 40rem) { .chips-row { grid-template-columns: 1fr; gap: .4rem; } }
+
+/* Blog list: one post per line, picture on the left, text on the right. */
+.post-grid { grid-template-columns: 1fr; }
+.post-card { flex-direction: row; gap: 1.5rem; align-items: stretch; padding: 1rem; }
+.post-card .pg-media { flex: 0 0 18rem; margin: 0; }
+.post-card .pg-media img { object-fit: cover; }
+.post-card-body { display: flex; flex-direction: column; min-width: 0; flex: 1; padding: .25rem 0; }
+.post-card h4 { font-size: 1.25rem; }
+.post-card .pg-sum { -webkit-line-clamp: 2; font-size: .9375rem; }
+@media (max-width: 40rem) {
+  .post-card { flex-direction: column; gap: .8rem; }
+  .post-card .pg-media { flex: none; }
+}
+
+/* --- blog: cards like the projects, posts in the same rounded style --- */
+
+.post { max-width: 46rem; padding-top: 2.5rem; }
+.post-crumbs { margin: 0 0 1.5rem; font: 500 .8125rem/1 var(--mono); }
+.post-crumbs a { color: var(--pos); text-decoration: none; }
+.post-crumbs a:hover { text-decoration: underline; }
+.post-meta { margin: 0 0 .6rem; font: 400 .8125rem/1.5 var(--mono); color: var(--muted); }
+.post-title { margin: 0 0 .75rem; font: 600 clamp(1.75rem, 4.5vw, 2.5rem)/1.12 var(--sans); letter-spacing: -.03em; text-wrap: balance; }
+.post-lede { margin: 0 0 1.75rem; max-width: var(--measure); font-size: 1.125rem; line-height: 1.55; color: var(--muted); }
+.post-cover { display: block; width: 100%; height: auto; margin: 0 0 2rem; border-radius: 16px; border: 1px solid var(--rule); background: #0c1426; }
+.prose { max-width: var(--measure); font-size: 1.0625rem; line-height: 1.7; }
+.prose > :first-child { margin-top: 0; }
+.prose h2, .prose h3 { font-family: var(--sans); line-height: 1.3; letter-spacing: -.015em; margin: 2.25rem 0 .6rem; }
+.prose h2 { font-size: 1.4rem; }
+.prose h3 { font-size: 1.1rem; }
+.prose a { color: var(--pos); }
+.prose img, .prose video { max-width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--rule); }
+.prose code { font: 400 .88em/1 var(--mono); padding: .1em .35em; border-radius: 6px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.prose pre { overflow-x: auto; padding: 1rem 1.15rem; border-radius: 12px; background: #0c1426; color: #e8e9ec; font: 400 .875rem/1.6 var(--mono); }
+.prose pre code { font: inherit; padding: 0; background: none; }
+.prose blockquote { margin: 1.5rem 0; padding: .85rem 1.1rem; border-radius: 12px; border: 1px solid var(--rule); background: color-mix(in srgb, var(--lift) 80%, transparent); color: var(--muted); }
+.prose blockquote p { margin: 0; }
+.prose hr { margin: 2.25rem 0; border: 0; border-top: 1px solid var(--rule); }
+
+/* 404: one cold card, a large number fading out like a cooling spot */
+.nf-card { padding: 2rem 1.75rem 1.9rem; }
+.nf-code {
+  margin: 0 0 .25rem;
+  font: 600 clamp(4.5rem, 16vw, 8rem)/.9 var(--sans);
+  letter-spacing: -.05em;
+  color: color-mix(in srgb, var(--hue) 55%, var(--ink));
+}
+.nf-title { margin: 0 0 .6rem; font: 600 1.5rem/1.2 var(--sans); letter-spacing: -.02em; }
+.nf-text { margin: 0 0 1.4rem; max-width: var(--measure); color: color-mix(in srgb, var(--ink) 78%, transparent); }
+
+.portrait { margin: 0; }
+.portrait .frame {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--paper);
+  /* a thin rim, then a heat halo: red close to the photo, violet further out */
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .12), 0 0 40px 6px rgba(255, 77, 61, .35), 0 0 80px 20px rgba(180, 92, 240, .25);
+}
+.portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.portrait .frame.empty {
+  background:
+    radial-gradient(circle at 50% 40%, var(--rule) 0 22%, transparent 23%),
+    radial-gradient(ellipse at 50% 100%, var(--rule) 0 42%, transparent 43%),
+    var(--paper);
+}
+.portrait figcaption {
+  margin-top: .6rem;
+  white-space: nowrap;
+  font: 400 .75rem/1.4 var(--mono);
+  color: var(--muted);
+}
+
+.lede {
+  max-width: var(--measure);
+  font-size: 1.125rem;
+  margin: 0 0 1.4rem;
+}
+.lede strong { font-weight: 600; }
+
+@keyframes blink { 50% { opacity: 0; } }
+
+/* Link buttons: frosted glass, rounded, the first one filled. */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.links a, .row-links a, .private {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  box-sizing: border-box;
+  padding: 0 .9rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+  font: 500 .875rem/1 var(--sans);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: border-color .2s, background-color .2s;
+}
+.links a:first-child { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.links a:hover, .links a:focus-visible,
+.row-links a:hover, .row-links a:focus-visible {
+  border-color: color-mix(in srgb, var(--ink) 50%, transparent);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.links a:first-child:hover, .links a:first-child:focus-visible { background: color-mix(in srgb, var(--ink) 88%, var(--paper)); border-color: var(--ink); }
+.private { color: var(--muted); border-style: dashed; }
+
+/* --- links ----------------------------------------------------------- */
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+  text-decoration-color: var(--muted);
+}
+a:hover { text-decoration-color: var(--pos); }
+a:focus-visible {
+  outline: 2px solid var(--pos);
+  outline-offset: 3px;
+}
+
+/* --- sections -------------------------------------------------------- */
+
+.section { padding: 1.25rem 0 .5rem; }
+
+/* "project ↑": jumps back up to the project card */
+.jump {
+  font: 500 .75rem/1 var(--mono);
+  color: var(--pos);
+  text-decoration: none;
+  white-space: nowrap;
+  margin-left: .25rem;
+}
+.jump:hover { text-decoration: underline; }
+
+.flag { font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif; margin-right: .15rem; }
+
+.what { max-width: var(--measure); }
+.what strong { font-weight: 600; }
+
+/* --- project cards --------------------------------------------------- */
+
+.card { border: 1px solid var(--ink); }
+
+.card > header {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  padding: .6rem .875rem;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 .8125rem/1.3 var(--mono);
+}
+
+/* Status next to the project type. "live" and "in progress" carry a
+   blinking pixel, like the caret in the header. */
+.tag {
+  display: inline-block;
+  margin-left: .5rem;
+  padding: 0 .4rem;
+  border: 1px solid currentColor;
+  font-size: .6875rem;
+  line-height: 1.5;
+  vertical-align: 1px;
+}
+.tag.live::before {
+  content: "";
+  display: inline-block;
+  width: .45em;
+  height: .45em;
+  margin-right: .35em;
+  vertical-align: .1em;
+  background: var(--g1);
+  animation: blink 1.1s steps(1) infinite;
+}
+
+/* Fold-out details */
+.more { margin: 0 0 .75rem; }
+.more > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  cursor: pointer;
+  list-style: none;
+  font: 500 .8125rem/1.4 var(--mono);
+  color: var(--ink);
+  padding: .15rem 0;
+}
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::before {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1px solid var(--ink);
+  font-weight: 500;
+  line-height: 1;
+}
+.more[open] > summary::before { content: "−"; background: var(--ink); color: var(--paper); }
+.more > summary:hover { color: var(--pos); }
+.more > summary:hover::before { border-color: var(--pos); }
+.more > summary:focus-visible { outline: 2px solid var(--pos); outline-offset: 3px; }
+.more[open] > summary { margin-bottom: .6rem; }
+
+.card code,
+.card kbd { font: 400 .875em/1 var(--mono); }
+
+.card-links { padding: 0 1rem 1rem; }
+
+.row-links { margin: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.card .in { padding: 1rem 1rem .25rem; }
+
+/* Text on the left, a square loop or picture on the right. */
+
+.media { margin: .25rem 0 .75rem; }
+.media video,
+.media img,
+.media svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--ink);
+  background: var(--ev-bg);
+}
+.media figcaption {
+  margin-top: .4rem;
+  font: 400 .75rem/1.4 var(--mono);
+  color: var(--muted);
+}
+
+.card h3 {
+  font: 600 1.25rem/1.3 var(--sans);
+  text-wrap: balance;
+  margin: 0 0 .5rem;
+}
+
+.card p { margin: 0 0 .75rem; max-width: var(--measure); }
+
+.kv {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .25rem 1rem;
+  margin: 0;
+  font: 400 .8125rem/1.5 var(--mono);
+}
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+
+.card .kv {
+  padding: .75rem 1rem;
+  border-top: 1px dashed var(--rule);
+}
+
+.shot { margin: .5rem 0 1rem; }
+.shot img, .shot video { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+/* The raw event frames are very saturated: tone them down by about 15%,
+   back to full colour on hover. */
+#p-ipal .shot img {
+  filter: saturate(.85) brightness(.93);
+  transition: filter .25s ease;
+}
+#p-ipal .shot img:hover { filter: none; }
+/* Videos in a .shot play at half width; a button opens them full screen. */
+
+.shot-video .video-wrap { position: relative; }
+.fs-btn {
+  position: absolute;
+  top: .4rem;
+  right: .4rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  font: 400 1.1rem/1 var(--mono);
+  color: var(--paper);
+  background: var(--ink);
+  border: 0;
+  opacity: .75;
+  cursor: pointer;
+  transition: opacity .2s ease;
+}
+.fs-btn:hover, .fs-btn:focus-visible { opacity: 1; }
+.lightbox {
+  width: min(92vw, 1100px);
+  max-width: none;
+  max-height: 92vh;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+  border: 0;
+}
+.lightbox::backdrop {
+  background: rgba(0, 0, 0, .8);
+  animation: lightbox-fade .32s ease;
+}
+.lightbox video { transform-origin: top left; }
+.lightbox-close { animation: lightbox-fade .32s ease; }
+.lightbox.closing::backdrop,
+.lightbox.closing .lightbox-close { animation: lightbox-fade .26s ease reverse forwards; }
+@keyframes lightbox-fade { from { opacity: 0; } }
+.lightbox video {
+  display: block;
+  width: 100%;
+  max-height: 84vh;
+  object-fit: contain;
+  background: #fff;
+}
+.lightbox-close {
+  position: absolute;
+  top: -2.4rem;
+  right: 0;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  font: 400 1.6rem/1 var(--mono);
+  color: #fff;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.shot figcaption {
+  font: 400 .8125rem/1.5 var(--mono);
+  color: var(--muted);
+  padding-top: .4rem;
+}
+
+/* --- footer ----------------------------------------------------------- */
+
+.site-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1.5rem;
+  margin-top: 3rem;
+  border-top: 1px solid var(--rule);
+  padding-block: 1.25rem;
+  padding-inline: max(var(--pad), calc((100% - var(--rail)) / 2 + var(--pad)));
+  font: 400 .8125rem/1.5 var(--mono);
+  color: var(--muted);
+}
+.site-foot p { margin: 0; }
+.site-foot nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+.site-foot a { color: var(--muted); text-decoration: none; }
+.site-foot a:hover,
+.site-foot a:focus-visible { color: var(--ink); text-decoration: underline; text-decoration-color: var(--pos); }
+.foot-top { margin-left: .75rem; }
+
+/* --- narrow screens -------------------------------------------------- */
+
+@media (max-width: 40rem) {
+  .hero { min-height: 0; }
+  .hero-body { grid-template-columns: 1fr; }
+  /* phone: name, then the photo, then the bio */
+  .hero-body .about > * { order: 2; }
+  .hero-body .about > .name { order: 0; }
+  .hero-body .portrait { grid-column: 1; grid-row: auto; order: 1; width: 8rem; margin: 0 0 1.25rem; }
+  
+  .lede { font-size: 1.0625rem; }
+
+  
+  
+  
+
+  
+  
+  .media { width: 10rem; margin-top: 0; }
+    .work-grid { grid-template-columns: 1fr; }
+  .posts > li { grid-template-columns: 1fr; }
+  
+  
+  .site-nav { gap: 1rem; font-size: .8125rem; }
+  
+  
+  
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .tag.live::before { animation: none; }
+    .lightbox::backdrop, .lightbox-close, .lightbox.closing::backdrop, .lightbox.closing .lightbox-close { animation: none; }
+  .links a, .row-links a, .work-card, .work-glow { transition: none; }
+  .work-card:hover, .work-card:focus-visible { transform: none; }
+  
+}
+
+/* very narrow phones: the name on one line, the pages under it */
+@media (max-width: 30rem) {
+  .topbar-in { flex-wrap: wrap; padding-top: .7rem; }
+  .site-nav { order: 3; width: 100%; }
+  .site-nav a { padding: .6rem 0 .7rem; }
+}

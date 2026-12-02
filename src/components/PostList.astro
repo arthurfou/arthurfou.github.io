@@ -1,0 +1,29 @@
+---
+// Posts as cards, newest first: the same cards as the projects page.
+import { getPosts, readingMinutes, formatDate } from "../lib/posts";
+import { heat } from "../lib/heat";
+
+interface Props { limit?: number }
+const posts = (await getPosts()).slice(0, Astro.props.limit ?? Infinity);
+---
+<div class="pg-grid post-grid">
+  {posts.map((post, i) => (
+    <a class={`pg-card post-card ${heat(i)}`} href={`/blog/${post.id}/`}>
+      <div class="work-glow" aria-hidden="true"></div>
+      <div class="pg-media">
+        {post.data.cover
+          ? <img src={post.data.cover} alt="" loading="lazy" />
+          : <span class={`pg-ph ph-${i % 3}`} aria-hidden="true"><b>{post.data.placeholder ?? "notes"}</b></span>}
+      </div>
+      <div class="post-card-body">
+      <p class="pg-meta">
+        {post.data.topic && <span>{post.data.topic}</span>}
+        <time class="pg-when" datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time>
+      </p>
+      <h4>{post.data.title}</h4>
+      <p class="pg-sum">{post.data.description}</p>
+      <p class="pg-stack">{readingMinutes(post)} min read</p>
+      </div>
+    </a>
+  ))}
+</div>

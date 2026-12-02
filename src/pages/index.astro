@@ -1,0 +1,69 @@
+---
+import Base from "../layouts/Base.astro";
+import PostList from "../components/PostList.astro";
+import { BLOG_PUBLIC } from "../config";
+import { getPosts } from "../lib/posts";
+
+const showWriting = BLOG_PUBLIC && (await getPosts()).length > 0;
+---
+<Base hero="full" nav="about">
+
+<!-- Links shared before the site had several pages point to sections of
+     this page (/#p-ipal, /#h-bg…). Send them to where that content lives now. -->
+<script is:inline>
+  (function () {
+    var h = location.hash.slice(1);
+    if (!h) return;
+    var to = null;
+    if (/^p-/.test(h)) to = "/projects/#" + h;
+    else if (h === "h-work" || h === "other") to = "/projects/#" + h;
+    else if (h === "h-bg" || h === "h-skills") to = "/cv/#" + h;
+    if (to) location.replace(to);
+  })();
+</script>
+
+<section class="section work" aria-labelledby="h-work">
+  <h2 class="work-title" id="h-work">Selected work</h2>
+
+  <div class="work-grid">
+
+  <a class="work-card heat-0 heat-soft" href="/projects/#p-ipal">
+    <div class="work-glow" aria-hidden="true"></div>
+    <div class="work-media">
+      <img class="fill" src="/assets/img/ipal-mask-thumb.png" width="692" height="520" loading="lazy"
+           alt="An event frame, raw events in blue and red, with the mask predicted by the module in yellow.">
+    </div>
+    <p class="work-meta"><span>research internship</span><span class="work-when"><time datetime="2026-03">mar</time> → <time datetime="2026-07">jul 2026</time></span></p>
+    <h3>Motion-aware odometry from a single event camera</h3>
+    <p>The best learned event-only odometry, DEVO, assumes the world is static, and the people walking in front of the robot break that assumption exactly where it matters. I taught it to notice what moves on its own, and to stop trusting it: trained jointly with the odometry, the module cuts the trajectory error by <strong>41%</strong> on EVIMO2, and still by <strong>37%</strong> without a single segmentation label.</p>
+    <span class="work-more">details →</span>
+  </a>
+
+  <a class="work-card heat-1 heat-soft" href="/projects/#p-mppi">
+    <div class="work-glow" aria-hidden="true"></div>
+    <div class="work-media">
+      <video src="/assets/img/mppi-lap.mp4" poster="/assets/img/mppi-lap.jpg"
+             autoplay muted loop playsinline width="1100" height="650"
+             aria-label="One lap of the MPPI controller on a closed track, zooming in on single iterations: 1,024 sampled trajectories coloured by cost, their weighted mean in red"></video>
+    </div>
+    <p class="work-meta"><span>control · gpu</span><span class="work-live">in progress</span><span class="work-when"><time datetime="2026-09">sep 2026</time> → now</span></p>
+    <h3>edge-mppi: real-time model predictive control on the GPU</h3>
+    <p>A car-like vehicle racing around a track has to pick its next command every 20 ms.</p>
+    <p><strong>Next:</strong> a hand-written CUDA kernel, profiled and optimised with Nsight to fit 8,192 rollouts in the 20 ms budget, then a comparison against an established baseline.</p>
+    <span class="work-more">details →</span>
+  </a>
+
+  </div>
+
+  <p class="see-all"><a href="/projects/">see all projects →</a></p>
+</section>
+
+{showWriting && (
+<section class="section work" aria-labelledby="h-writing">
+  <h2 class="work-title" id="h-writing">Latest writing</h2>
+  <PostList limit={3} />
+  <p class="see-all"><a href="/blog/">all posts →</a></p>
+</section>
+)}
+
+</Base>

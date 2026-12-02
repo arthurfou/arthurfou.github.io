@@ -7,17 +7,99 @@ AI for robotics: perception, event cameras, computer vision and reinforcement le
 
 ## About the site
 
-Hand-written HTML, CSS and vanilla JavaScript, with no framework and no build step.
-The header is a small event-camera simulation: moving edges, and the visitor's cursor,
-emit positive and negative events on a canvas (`assets/js/events.js`).
+Built with [Astro](https://astro.build): components at build time, plain static HTML
+in the browser. Four pages (about, projects, CV, contact) plus a blog, with a light
+and a dark theme (the round button in the nav bar).
 
-To run it locally:
+The front-page header is a small thermal camera: warm bodies drift across the sensor
+and the visitor's cursor is one more heat source, drawn on a canvas in the site's
+blue-to-red palette (`public/assets/js/thermal.js`). The rest of the site is plain:
+rounded cards, frosted-glass link buttons, a one-line footer.
 
-```bash
-python3 -m http.server 8000
+### Colours
+
+Cards and the nav share four colours, defined once in
+`public/assets/css/style.css` as the classes `heat-0` to `heat-3`:
+
+| class    | colour            | used for                              |
+|----------|-------------------|---------------------------------------|
+| `heat-0` | red / orange      | the about page, Education on the CV   |
+| `heat-1` | violet / pink     | the projects page, Experience         |
+| `heat-2` | dark blue         | the cv page, Skills, the 404 page     |
+| `heat-3` | light blue        | the contact page                      |
+
+Each class sets four variables (`--hot`, `--hue`, `--near`, `--far`), from the
+hottest spot to the coldest zone. A card painted with them gets a band of its
+colour at the top, fading into a lightly tinted card, and a thermal glow with a
+hot spot in the top-right corner. Dark mode uses less colour in the band and a
+stronger hot spot, so the colour still shows on the near-black page.
+
+- **Projects and blog cards** take their colour from `src/lib/heat.ts`: a fixed,
+  random-looking order in which no card has the same colour as the one beside it
+  or the one above it.
+- **Front page, CV and contact cards** add the class `heat-soft`: the same look
+  with a fainter glow, since there are only a few of them.
+
+### Nav bar
+
+Each page has its colour in the nav: the current page gets a short bar of that
+colour with a soft glow behind the word, and hovering another page tints it with
+that page's colour. Going from one page to another, the bar slides from the old
+word to the new one. This uses cross-document view transitions (CSS only, no
+JavaScript): Chrome, Edge and recent Safari animate it, other browsers simply
+change page. It is turned off when the system asks for reduced motion.
+
+### Files
+
+```
+src/
+  layouts/Base.astro     head, nav and footer shared by every page
+  components/            Nav (with the theme toggle), Footer, HeroHome (thermal
+                         header of the front page), PostList (blog cards)
+  pages/                 one file per URL: index, projects, cv, contact, blog/, 404
+                         (projects.astro and cv.astro hold their entries as data
+                         at the top of the file)
+  content/blog/          blog posts, one Markdown file each
+  lib/heat.ts            order of the card colours
+  lib/posts.ts           blog helpers: published posts, reading time, dates
+  config.ts              email, links, "last updated", BLOG_PUBLIC
+public/assets/           CSS, JS (thermal header, video enlarging), images,
+                         og.jpg (the link preview) and cv.pdf, served as they are
 ```
 
-then open http://localhost:8000.
+## Running it locally
+
+```bash
+npm install      # once
+npm run dev      # http://localhost:4321, reloads on every change
+npm run build    # builds the site into dist/
+```
+
+## Writing a blog post
+
+Add `src/content/blog/my-post.md`; it is served at `/blog/my-post/`:
+
+```md
+---
+title: "My post"
+date: 2027-01-15
+description: "One sentence shown on the card and under the title."
+topic: "control · gpu"               # optional, shown on the card
+cover: "/assets/img/mppi-lap.jpg"    # optional, card and top of the post
+placeholder: "notes"                 # optional, word on the card without a cover
+draft: true                          # optional: visible with npm run dev only
+---
+Text in Markdown…
+```
+
+The blog is reachable at `/blog/` but stays out of the nav and off the front page
+until `BLOG_PUBLIC` is set to `true` in `src/config.ts`.
+
+## Publishing
+
+Every push to `main` builds the site and deploys it with GitHub Actions
+(`.github/workflows/deploy.yml`). In the repository settings, Pages → Build and
+deployment → Source must be set to **GitHub Actions**.
 
 ## Contact
 

@@ -1,0 +1,95 @@
+---
+// Every page: head, top bar, header (front page only), content, footer.
+import { SITE } from "../config";
+import Nav, { type NavId } from "../components/Nav.astro";
+import HeroHome from "../components/HeroHome.astro";
+import Footer from "../components/Footer.astro";
+
+interface Props {
+  title?: string;          // page title, shown in the tab as "title · Arthur Fournier"
+  description?: string;
+  nav?: NavId;             // which nav item is lit
+  heading?: string;        // page heading, for screen readers (the page shows its sections)
+  hero?: "full" | "none";  // "full": the thermal header (front page)
+  noindex?: boolean;
+  ogType?: "website" | "article";
+}
+
+const {
+  title,
+  description = SITE.description,
+  nav,
+  heading = title ?? "",
+  hero = "none",
+  noindex = false,
+  ogType = "website",
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${SITE.title}` : `${SITE.title} | ML & Robotics`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL("/assets/img/og.jpg", Astro.site);
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Theme before first paint: the visitor's last choice, else the system's. -->
+<script is:inline>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t !== "light" && t !== "dark") {
+      t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{fullTitle}</title>
+<meta name="description" content={description}>
+{noindex && <meta name="robots" content="noindex">}
+
+<link rel="canonical" href={canonical}>
+<meta property="og:title" content={fullTitle}>
+<meta property="og:description" content={description}>
+<meta property="og:type" content={ogType}>
+<meta property="og:url" content={canonical}>
+<meta property="og:image" content={ogImage}>
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arthur Fournier: name and portrait over a thermal camera image">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content={ogImage}>
+<meta name="theme-color" content="#0c1426">
+<meta name="color-scheme" content="light dark">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<!-- The few emoji on the site (flags, hobbies) come from Noto Color Emoji,
+     subset to just those glyphs: Windows has no colour flags otherwise. -->
+<link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap&text=%F0%9F%87%AB%F0%9F%87%B7%F0%9F%87%AC%F0%9F%87%A7%F0%9F%87%AA%F0%9F%87%B8%F0%9F%9A%B2%F0%9F%8F%80%F0%9F%8E%B9" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+<slot name="head" />
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<Nav current={nav} />
+
+<!-- Only the front page has a header, a small thermal camera. Other
+     pages go straight from the nav to their content. -->
+{hero === "full" && <HeroHome />}
+
+<main id="main">
+{hero !== "full" && heading && <h1 class="visually-hidden">{heading}</h1>}
+<slot />
+</main>
+
+<Footer />
+
+{hero === "full" && <script is:inline src="/assets/js/thermal.js" defer></script>}
+<script is:inline src="/assets/js/fullscreen.js" defer></script>
+</body>
+</html>
